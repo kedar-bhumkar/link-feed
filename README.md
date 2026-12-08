@@ -123,3 +123,7 @@ docs/                 README screenshots
 ## Changing the template
 
 Keep every feature behind data detection (the `HAS` object in `app.js`) and keep wording generic (`NOUN`, `GROUPS`). Then rebuild both fixtures and run the self-test. The exact commands are at the end of `SKILL.md`. Existing feeds pick up template changes with `build_feed.py --out <folder> --emit-only`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
