@@ -1,0 +1,24 @@
+{
+ "title": "Demo Reading Feed",
+ "brand": [
+  "Demo ",
+  "Reading",
+  " Feed"
+ ],
+ "groupLabel": "Lists",
+ "itemNoun": "links",
+ "groups": [
+  "Reading",
+  "Watch later",
+  "Tools"
+ ],
+ "taxonomy": [
+  "Web Platform",
+  "Programming Languages",
+  "History of Computing",
+  "Developer Tools"
+ ],
+ "accent": "#7c3aed",
+ "about": "Test fixture for the link-feed skill.",
+ "audience": "a web developer"
+}

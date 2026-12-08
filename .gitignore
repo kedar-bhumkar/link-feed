@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.key
+# built feeds and self-test output
+/desktop.png
+/phone.png
+data/
+media/

@@ -1,0 +1,188 @@
+{
+ "items": [
+  {
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API",
+   "title": "Popover API",
+   "group": "Reading",
+   "topics": [
+    "Web Platform"
+   ],
+   "date": "2026-11-02",
+   "author": "Ada",
+   "summary": {
+    "tldr": "MDN reference for the Popover API, which shows UI on the top layer without JavaScript positioning.",
+    "summary": "The page documents the popover attribute, the popovertarget button wiring, and the showPopover and hidePopover methods. It explains light dismiss for auto popovers and the manual mode that only closes in code. It also covers the toggle event and how popovers sit in the top layer above other content.",
+    "key_points": [
+     "popover=auto closes on outside click and Esc.",
+     "popover=manual stays open until closed in code.",
+     "The toggle event reports open and closed state."
+    ],
+    "why_it_matters": "It removes a lot of hand-written overlay code from menus and tooltips.",
+    "content_type": "article",
+    "basis": "full"
+   },
+   "comments": [
+    {
+     "author": "Grace",
+     "date": "2026-11-02T10:00:00Z",
+     "text": "Finally no more positioning libraries."
+    },
+    {
+     "author": "Linus",
+     "date": "2026-11-02T11:00:00Z",
+     "text": "Works in all browsers now?"
+    }
+   ]
+  },
+  {
+   "url": "https://github.com/microsoft/vscode",
+   "title": "Visual Studio Code",
+   "group": "Tools",
+   "topics": [
+    "Developer Tools"
+   ],
+   "date": "2026-11-05",
+   "author": "Grace",
+   "summary": {
+    "tldr": "The open-source repository behind Visual Studio Code, Microsoft's code editor.",
+    "summary": "The repository holds the editor's TypeScript source, built on Electron, with extension APIs that most language support uses. The README links contribution guides and the issue tracker. Releases ship monthly.",
+    "key_points": [
+     "Written mainly in TypeScript.",
+     "Extensions add most language features.",
+     "Monthly release cadence."
+    ],
+    "why_it_matters": "Useful when debugging an extension or reading how a large Electron app is structured.",
+    "content_type": "article",
+    "basis": "full"
+   }
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Memex",
+   "title": "Memex",
+   "group": "Reading",
+   "topics": [
+    "History of Computing"
+   ],
+   "date": "2026-10-20",
+   "author": "Ada",
+   "summary": {
+    "tldr": "Wikipedia article on the memex, Vannevar Bush's 1945 idea for a personal linked-document machine.",
+    "summary": "The article describes the device Bush proposed in As We May Think: a desk storing books and records on microfilm, with trails linking items together. It traces the concept's influence on hypertext pioneers such as Ted Nelson and Douglas Engelbart.",
+    "key_points": [
+     "Proposed in 1945 in As We May Think.",
+     "Associative trails anticipated hyperlinks.",
+     "Influenced Nelson and Engelbart."
+    ],
+    "why_it_matters": "Background for anyone designing tools for saving and linking reading.",
+    "content_type": "article",
+    "basis": "partial"
+   }
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+   "title": "A very famous music video",
+   "group": "Watch later",
+   "topics": [
+    "History of Computing"
+   ],
+   "date": "2026-10-11",
+   "author": "Linus"
+  },
+  {
+   "url": "https://www.rust-lang.org/",
+   "title": "Rust",
+   "group": "Tools",
+   "topics": [
+    "Programming Languages"
+   ],
+   "date": "2026-09-30",
+   "author": "Grace",
+   "summary": {
+    "tldr": "Rust's home page: a systems language focused on memory safety without a garbage collector.",
+    "summary": "The site presents Rust's guarantees around ownership and borrowing, its Cargo package manager, and its use in command-line tools, WebAssembly and embedded work. It links the official book and install instructions.",
+    "key_points": [
+     "Memory safety through ownership.",
+     "Cargo handles builds and packages.",
+     "Targets CLI, WebAssembly and embedded."
+    ],
+    "why_it_matters": "A common choice when rewriting performance-critical tools.",
+    "content_type": "article",
+    "basis": "full"
+   }
+  },
+  {
+   "url": "https://github.com/denoland/deno",
+   "title": "Deno",
+   "group": "Tools",
+   "topics": [
+    "Developer Tools",
+    "Programming Languages"
+   ],
+   "date": "2026-09-12",
+   "author": "Linus"
+  },
+  {
+   "url": "https://web.dev/articles/baseline",
+   "title": "Baseline",
+   "group": "Reading",
+   "topics": [
+    "Web Platform"
+   ],
+   "date": "2026-08-28",
+   "author": "Ada"
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Hypertext",
+   "title": "Hypertext",
+   "group": "Reading",
+   "topics": [
+    "History of Computing"
+   ],
+   "date": "2026-08-01",
+   "author": "Grace"
+  },
+  {
+   "url": "https://developer.mozilla.org/en-US/docs/Web/API/Popover_API?utm_source=x",
+   "group": "Tools",
+   "date": "2026-11-03",
+   "author": "Linus",
+   "text": "Same link again"
+  },
+  {
+   "text": "Which editor do people use for long Markdown notes?",
+   "group": "Reading",
+   "date": "2026-11-06",
+   "author": "Ada",
+   "kind": "discussion"
+  },
+  {
+   "url": "https://github.com/sqlite/sqlite-wasm",
+   "title": "SQLite Wasm",
+   "description": "SQLite compiled to WebAssembly",
+   "image": "thumb.png",
+   "group": "Tools",
+   "topics": [
+    "Developer Tools",
+    "Web Platform"
+   ],
+   "date": "2026-10-01",
+   "author": "Grace"
+  },
+  {
+   "text": "Photo of the whiteboard from Thursday's session",
+   "files": [
+    {
+     "path": "whiteboard.png",
+     "name": "whiteboard.png",
+     "type": "image/png"
+    }
+   ],
+   "group": "Reading",
+   "topics": [
+    "Web Platform"
+   ],
+   "date": "2026-10-02",
+   "author": "Linus"
+  }
+ ]
+}

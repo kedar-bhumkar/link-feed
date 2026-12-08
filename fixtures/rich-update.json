@@ -1,0 +1,22 @@
+[
+ {
+  "url": "https://github.com/sqlite/sqlite",
+  "title": "SQLite",
+  "group": "Tools",
+  "topics": [
+   "Developer Tools"
+  ],
+  "date": "2026-12-01",
+  "author": "Ada"
+ },
+ {
+  "url": "https://www.w3.org/TR/css-anchor-position-1/",
+  "title": "CSS Anchor Positioning",
+  "group": "Reading",
+  "topics": [
+   "Web Platform"
+  ],
+  "date": "2026-12-02",
+  "author": "Grace"
+ }
+]

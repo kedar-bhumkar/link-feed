@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>{{TITLE}}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff4e6a'/><path d='M12 9l12 7-12 7z' fill='white'/></svg>">
+<link rel="stylesheet" href="styles.css">
+<script src="data/feed.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" type="button" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <a class="brand" href="#/">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.5l9 5.5-9 5.5z"/></svg></span>
+    <span class="brand-name">{{TITLE}}</span>
+  </a>
+  <form class="search" role="search" id="searchForm">
+    <input type="search" id="search" placeholder="Search posts, links, notes…" aria-label="Search posts" autocomplete="off">
+    <kbd aria-hidden="true">/</kbd>
+  </form>
+  <div class="top-actions">
+    <a class="pill" href="#/bookmarks" id="topBookmarks" title="All bookmarks">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Bookmarks</span><b id="bmCount">0</b>
+    </a>
+    <button class="icon-btn" type="button" popovertarget="menu" aria-label="More options">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+    </button>
+    <div id="menu" popover class="menu">
+      <button type="button" data-act="backup">Back up my notes &amp; marks (JSON)</button>
+      <button type="button" data-act="restore">Restore from backup…</button>
+      <button type="button" data-act="markVisibleSeen">Mark everything shown as seen</button>
+      <hr>
+      <p class="menu-meta" id="importMeta"></p>
+    </div>
+    <input type="file" id="restoreFile" accept="application/json" hidden>
+  </div>
+</header>
+
+<nav class="sidebar" id="sidebar" aria-label="Library">
+  <ul class="nav-group" id="navMain"></ul>
+  <h2>Your library</h2>
+  <ul class="nav-group" id="navLibrary"></ul>
+  <h2 id="navChannelsHead">Channels</h2>
+  <ul class="nav-group" id="navChannels"></ul>
+  <h2 id="navTopicsHead">Topics</h2>
+  <ul class="nav-group" id="navTopics"></ul>
+  <p class="side-foot" id="sideFoot"></p>
+</nav>
+<div class="side-resizer" id="sideResizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar (arrow keys; double-click to reset)" aria-controls="sidebar" aria-valuemin="180" aria-valuemax="440" aria-valuenow="248" tabindex="0"></div>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+
+<main id="main" tabindex="-1">
+  <div class="chips-wrap" id="chipsWrap">
+    <button type="button" class="chip-nav prev" id="chipPrev" tabindex="-1" aria-label="Scroll topics left">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="chips" id="chips" role="toolbar" aria-label="Topic filter (use Left and Right arrow keys)"></div>
+    <button type="button" class="chip-nav next" id="chipNext" tabindex="-1" aria-label="Scroll topics right">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+  <section class="toolbar" aria-label="Filters">
+    <div class="view-head">
+      <h1 id="viewTitle">Home</h1>
+      <p id="viewSub"></p>
+    </div>
+    <button type="button" class="ghost filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filters">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filters<b id="filterCount" hidden></b>
+    </button>
+    <div class="filters" id="filters">
+      <label id="fChannelLabel">Channel
+        <select id="fChannel"><option value="">All channels</option></select>
+      </label>
+      <label id="fTypeLabel">Type
+        <select id="fType">
+          <option value="">Everything</option>
+          <option value="link">Links</option>
+          <option value="media">Images &amp; files</option>
+          <option value="discussion">Discussion</option>
+        </select>
+      </label>
+      <label>Source
+        <select id="fDomain"><option value="">All sources</option></select>
+      </label>
+      <label>Status
+        <select id="fStatus">
+          <option value="">Any</option>
+          <option value="unseen">Unseen</option>
+          <option value="seen">Seen</option>
+          <option value="liked">Liked</option>
+          <option value="disliked">Disliked</option>
+          <option value="noted">Has note</option>
+          <option value="bookmarked">Bookmarked</option>
+          <option value="research">In research</option>
+          <option value="new">Newly added</option>
+        </select>
+      </label>
+      <label>Sort
+        <select id="fSort">
+          <option value="new">Newest first</option>
+          <option value="old">Oldest first</option>
+          <option value="hot">Most discussed</option>
+        </select>
+      </label>
+      <button type="button" class="ghost" id="clearFilters">Reset</button>
+    </div>
+  </section>
+  <div id="view"></div>
+</main>
+
+<dialog id="postDialog" class="post-dialog" closedby="any" aria-labelledby="pdTitle">
+  <div class="pd-scroll" id="pdBody"></div>
+</dialog>
+
+<dialog id="noteDialog" class="note-dialog" closedby="any" aria-labelledby="ndTitle">
+  <form method="dialog" class="nd">
+    <header>
+      <h1 id="ndTitle">Note</h1>
+      <button class="icon-btn" value="close" aria-label="Close note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <p class="nd-post" id="ndPost"></p>
+    <textarea id="ndText" rows="10" placeholder="Write your thoughts, ideas, follow-ups… (saved automatically)" autofocus></textarea>
+    <footer>
+      <span id="ndStatus" class="nd-status" aria-live="polite"></span>
+      <button type="button" class="ghost danger" id="ndDelete">Delete note</button>
+      <button value="close" class="primary">Done</button>
+    </footer>
+  </form>
+</dialog>
+
+<div id="sumPop" class="sum-pop" popover="manual" role="dialog" aria-label="Post summary" tabindex="-1"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

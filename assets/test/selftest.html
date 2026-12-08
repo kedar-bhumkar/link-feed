@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>link-feed selftest</title></head>
+<body style="margin:0">
+<iframe id="f" src="index.html" style="border:0;display:block"></iframe>
+<pre id="out">running</pre>
+<script>
+/* Loaded by scripts/selftest.py from inside a built feed folder. Checks adapt to which features the data has. */
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1400), H = +(q.get('h') || 900), COARSE = q.get('coarse') === '1';
+const f = document.getElementById('f'); f.style.width = W + 'px'; f.style.height = H + 'px';
+const lines = [];
+const ok = (cond, label, detail) => lines.push(`${cond ? 'PASS' : 'FAIL'} ${label}${detail !== undefined ? ' :: ' + JSON.stringify(detail) : ''}`);
+const info = (label, v) => lines.push(`INFO ${label} :: ${JSON.stringify(v)}`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+f.addEventListener('load', async () => {
+  const w = f.contentWindow, d = w.document;
+  const errs = [];
+  w.addEventListener('error', (e) => errs.push(String(e.message)));
+  const visible = (el) => !!el && !el.hidden && w.getComputedStyle(el).display !== 'none' && el.getClientRects().length > 0;
+  const pe = (type, el, o = {}) => el.dispatchEvent(new w.PointerEvent(type, { pointerType: 'mouse', bubbles: !/enter|leave/.test(type), ...o }));
+  try {
+    const F = w.FEED_DATA;
+    const cfg = F.config || {};
+    ['v1', 'sideWidth'].forEach((k) => w.localStorage.removeItem((cfg.storageKey || 'linkFeed') + '.' + k));
+    if (COARSE) { // apply the touch-screen rules unconditionally
+      const css = [...d.styleSheets].flatMap((s) => [...s.cssRules]).filter((r) => r.media && /pointer: coarse/.test(r.media.mediaText))
+        .map((r) => [...r.cssRules].map((x) => x.cssText).join('\n')).join('\n');
+      const st = d.createElement('style'); st.textContent = css; d.head.append(st);
+    }
+    const P = F.posts;
+    const HAS = {
+      summary: P.some((p) => p.summary && p.summary.summary), groups: F.channels.length > 1,
+      topics: P.some((p) => (p.topics || []).length), batches: F.imports.length > 1, threads: P.some((p) => p.comments.length),
+    };
+    info('size', [W, H, COARSE ? 'coarse' : 'fine']);
+    info('features', HAS);
+    await sleep(300);
+    // ---- home
+    const bodyText = () => d.body.innerText;
+    ok(!/\bundefined\b|\bNaN\b|\[object Object\]/.test(bodyText()), 'no undefined/NaN text on home');
+    ok(d.title === (cfg.title || 'Link Feed'), 'document title from config', d.title);
+    ok(visible(d.getElementById('navChannels')) === HAS.groups || W <= 1100, 'groups nav shown iff >1 group');
+    ok(!d.getElementById('chipsWrap').hidden === HAS.topics, 'topic bar shown iff topics');
+    ok(!!d.querySelector('#navMain a[href="#/new"]') === HAS.batches, '"Newly added" iff several batches');
+    ok(d.querySelectorAll('#view .card').length > 0, 'home has cards', d.querySelectorAll('#view .card').length);
+    // ---- grid
+    w.location.hash = '#/all'; await sleep(350);
+    const cards = d.querySelectorAll('.grid .card');
+    ok(cards.length === Math.min(36, P.length), 'all-items grid renders', cards.length);
+    ok(!/\bundefined\b|\bNaN\b/.test(bodyText()), 'no undefined/NaN text in grid');
+    ok(d.querySelectorAll('.grid .act-info').length === (HAS.summary ? cards.length : 0), 'info buttons iff summaries');
+    ok(d.documentElement.scrollWidth <= W, 'no horizontal page overflow', [d.documentElement.scrollWidth, W]);
+    const rows = [...d.querySelectorAll('.card .actions')].slice(0, 8);
+    ok(rows.every((a) => a.scrollWidth <= a.clientWidth + 1), 'card action rows fit');
+    // ---- summary popover
+    if (HAS.summary) {
+      const sp = P.find((p) => p.summary && p.summary.summary);
+      const pop = d.getElementById('sumPop');
+      const btn = d.querySelector(`.act-info[data-info="${sp.id}"]`) || d.querySelector('.act-info');
+      btn.scrollIntoView({ block: 'center' }); await sleep(100);
+      pe('pointerenter', btn); await sleep(450);
+      ok(pop.matches(':popover-open'), 'hover opens summary');
+      const r = pop.getBoundingClientRect();
+      ok(r.left >= 0 && r.right <= W + 1 && r.bottom <= H + 1, 'summary inside viewport', [r.left | 0, r.top | 0, r.right | 0, r.bottom | 0]);
+      ok(pop.classList.contains('sheet') === (W <= 640), 'bottom sheet only on phones');
+      d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(60);
+      ok(!pop.matches(':popover-open'), 'Esc closes summary');
+    }
+    // ---- post dialog
+    d.querySelector('.grid .card .thumb').click(); await sleep(300);
+    const dlg = d.getElementById('postDialog');
+    ok(dlg.open, 'post dialog opens');
+    ok(!/\bundefined\b|\bNaN\b/.test(dlg.innerText), 'no undefined/NaN text in post dialog');
+    ok(!![...dlg.querySelectorAll('.side h3')].find((x) => /^Thread/.test(x.textContent)) === HAS.threads, 'thread section iff threads');
+    if (W <= 640) { const dr = dlg.getBoundingClientRect(); ok(dr.width >= W - 1, 'post dialog full width on phone', dr.width | 0); }
+    dlg.close(); await sleep(100);
+    // ---- topic bar keyboard
+    if (HAS.topics) {
+      w.location.hash = '#/'; await sleep(300);
+      d.body.focus();
+      d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await sleep(60);
+      ok(d.activeElement.classList.contains('chip'), 'ArrowRight jumps into the topic bar', d.activeElement.textContent);
+      d.activeElement.click(); await sleep(250);
+      ok(/matching/.test(d.getElementById('viewSub').textContent), 'choosing a topic filters', d.getElementById('viewSub').textContent);
+      d.getElementById('clearFilters').click(); await sleep(200);
+    }
+    // ---- groups
+    if (HAS.groups) {
+      w.location.hash = '#/channel/' + encodeURIComponent(F.channels[0]); await sleep(300);
+      ok(d.getElementById('viewTitle').textContent === F.channels[0] && d.querySelectorAll('#view .card').length > 0, 'group page lists its items');
+    }
+    // ---- actions persist under this feed's own key
+    w.location.hash = '#/all'; await sleep(300);
+    d.querySelector('.grid .card [data-act="bookmark"]').click(); await sleep(60);
+    const saved = JSON.parse(w.localStorage.getItem((cfg.storageKey || 'linkFeed') + '.v1') || '{}');
+    ok(Object.values(saved.posts || {}).some((s) => s.bm), 'bookmark saved under the feed storage key');
+    ok(d.getElementById('bmCount').textContent === '1', 'bookmark count updates');
+    // ---- phone drawer
+    if (W <= 1100) {
+      d.getElementById('menuBtn').click(); await sleep(350);
+      ok(d.body.classList.contains('side-open') && d.getElementById('sidebar').getBoundingClientRect().left >= -1, 'drawer opens');
+      d.getElementById('scrim').click(); await sleep(350);
+      ok(!d.body.classList.contains('side-open'), 'scrim closes drawer');
+    }
+    ok(errs.length === 0, 'no script errors', errs);
+  } catch (e) { lines.push('FAIL exception :: ' + String(e && e.stack || e)); }
+  document.getElementById('out').textContent = lines.join('\n');
+  document.title = 'done';
+});
+</script>
+</body></html>
