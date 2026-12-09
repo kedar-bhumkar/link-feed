@@ -9,14 +9,15 @@ Reduced motion is forced so smooth scrolling doesn't race the checks.
 from __future__ import annotations
 
 import argparse
-import html
 import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from pathlib import Path
+from urllib.parse import unquote
 
 SKILL = Path(__file__).resolve().parent.parent
 CANDIDATES = [
@@ -47,6 +48,26 @@ def run(chrome: str, url: str, profile: str, extra: list[str], budget: int = 250
     return r.stdout
 
 
+def run_checks(chrome: str, url: str, profile: str, size: str, limit: int = 90) -> str:
+    """Run the test page in real time (dialog events don't fire reliably in virtual time) and return its lines."""
+    p = subprocess.Popen([chrome, "--headless=new", "--disable-gpu", "--force-prefers-reduced-motion",
+                          "--allow-file-access-from-files", "--enable-logging=stderr", f"--user-data-dir={profile}",
+                          f"--window-size={size}", url],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
+    timer = threading.Timer(limit, p.kill)
+    timer.start()
+    try:
+        for line in p.stderr:
+            m = re.search(r"SELFTEST(.*?)END", line)
+            if m:
+                return unquote(m.group(1))
+        return ""
+    finally:
+        timer.cancel()
+        p.kill()
+        p.wait()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
@@ -60,12 +81,12 @@ def main() -> None:
     shutil.copy2(SKILL / "assets" / "test" / "selftest.html", test)
     failed = 0
     try:
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             for w, h, coarse in SIZES:
                 url = test.as_uri() + f"?w={w}&h={h}&coarse={int(coarse)}"
-                dom = run(chrome, url, str(Path(tmp) / f"p{w}{coarse}"), [f"--window-size={w + 20},{h + 200}", "--dump-dom"])
-                m = re.search(r'<pre id="out">(.*?)</pre>', dom, re.S)
-                text = html.unescape(m.group(1)) if m else "FAIL no output (page did not finish)"
+                text = run_checks(chrome, url, str(Path(tmp) / f"p{w}{coarse}"), f"{w + 20},{h + 200}")
+                if not re.search(r"^(PASS|FAIL) ", text, re.M):
+                    text = "FAIL no results (page did not finish)"
                 print(f"=== {w}x{h}{' touch' if coarse else ''}")
                 for line in text.splitlines():
                     if line.startswith("FAIL"):

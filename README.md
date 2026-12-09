@@ -11,7 +11,7 @@ A [Claude Code](https://claude.com/claude-code) skill that turns any list of lin
 - **Shelves of thumbnail cards**: one shelf per group (channel, playlist, folder or source), plus "Newly added", "Continue" and "Most discussed" shelves.
 - **A topic bar** with chips, scroll buttons and ←/→ keys, and filters by group, type, source site, status and sort.
 - **ⓘ AI summaries on every card**: a TL;DR, key points and "why it matters". They open on hover, focus or tap, and as a bottom sheet on phones.
-- **A personal library kept in the browser**: likes, dislikes, notes, seen, bookmarks, and a research queue you can export as Markdown or JSON. Marks can be backed up and restored.
+- **A personal library kept in the browser**: likes, dislikes, notes, seen, bookmarks, and a research queue you can export as Markdown or JSON. Links at the top open all bookmarks, or all notes in full. Marks can be backed up and restored.
 - **Post view** with the sharer's message, a reply thread and "Also shared".
 - **Layout**: a resizable sidebar that becomes a drawer on narrow screens, 44 px touch targets, a phone layout, and light and dark mode that follow the system setting.
 - **Features hide themselves when there is no data for them.** A bare list of URLs gives a clean grid. Rich data with groups, topics, summaries and threads lights up everything.

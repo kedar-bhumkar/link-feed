@@ -95,6 +95,31 @@ f.addEventListener('load', async () => {
     const saved = JSON.parse(w.localStorage.getItem((cfg.storageKey || 'linkFeed') + '.v1') || '{}');
     ok(Object.values(saved.posts || {}).some((s) => s.bm), 'bookmark saved under the feed storage key');
     ok(d.getElementById('bmCount').textContent === '1', 'bookmark count updates');
+    // ---- notes: top link, count, and one page with every note in full
+    const long = 'First line of a note\n' + 'long note text '.repeat(30).trim();
+    const ids = [...d.querySelectorAll('.grid .card')].slice(0, 2).map((c) => c.dataset.id);
+    const writeNote = async (id, text) => {
+      d.querySelector(`.card[data-id="${id}"] [data-act="note"]`).click(); await sleep(60);
+      if (text !== undefined) { d.getElementById('ndText').value = text; d.getElementById('ndText').dispatchEvent(new w.Event('input')); }
+      const dlg = d.getElementById('noteDialog');
+      const closed = new Promise((r) => dlg.addEventListener('close', r, { once: true }));
+      dlg.close(); await Promise.race([closed, sleep(2000)]); await sleep(60);
+    };
+    for (const id of ids) { await writeNote(id, long + ' ' + id); }
+    ok(d.getElementById('noteCount').textContent === String(ids.length), 'note count updates', d.getElementById('noteCount').textContent);
+    ok(visible(d.getElementById('topNotes')), 'Notes link in the top bar');
+    d.getElementById('topNotes').click(); await sleep(300);
+    const shown = () => [...d.querySelectorAll('#view .card')].map((c) => c.dataset.id);
+    const want = [...ids].reverse().join();
+    ok(d.getElementById('viewTitle').textContent === 'Notes' && shown().join() === want, 'Notes page lists every noted item, latest first', shown());
+    ok([...d.querySelectorAll('#view .has-note-line')].every((n) => n.textContent.startsWith(long) && n.scrollHeight <= n.clientHeight + 1), 'notes are shown in full');
+    ok(d.getElementById('topNotes').getAttribute('aria-current') === 'page' && !d.getElementById('topBookmarks').hasAttribute('aria-current'), 'Notes link marked as current');
+    await writeNote(ids[0]);
+    ok(shown().join() === want, 'opening a note without editing keeps the order');
+    await writeNote(ids[0], '');
+    ok(!shown().includes(ids[0]) && d.getElementById('noteCount').textContent === String(ids.length - 1), 'clearing a note removes it from the page');
+    const bar = d.querySelector('.topbar');
+    ok(bar.scrollWidth <= bar.clientWidth && d.getElementById('search').getBoundingClientRect().width >= 90, 'top bar fits', Math.round(d.getElementById('search').getBoundingClientRect().width));
     // ---- phone drawer
     if (W <= 1100) {
       d.getElementById('menuBtn').click(); await sleep(350);
@@ -106,6 +131,7 @@ f.addEventListener('load', async () => {
   } catch (e) { lines.push('FAIL exception :: ' + String(e && e.stack || e)); }
   document.getElementById('out').textContent = lines.join('\n');
   document.title = 'done';
+  console.log('SELFTEST' + encodeURIComponent(lines.join('\n')) + 'END'); // read by selftest.py
 });
 </script>
 </body></html>

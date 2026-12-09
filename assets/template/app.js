@@ -519,6 +519,7 @@
     } else {
       currentList = filtered(base);
       if (r.name === 'bookmarks') currentList.sort((a, b) => st(b.id).bm - st(a.id).bm);
+      if (r.name === 'notes') currentList.sort((a, b) => (st(b.id).note.updated || 0) - (st(a.id).note.updated || 0));
       if (!sub || filtersActive()) sub = `${currentList.length} posts` + (filtersActive() ? ' (filtered)' : '');
       const empty = {
         bookmarks: `No bookmarks yet. Use the bookmark button on any ${NOUN1}.`,
@@ -537,6 +538,7 @@
     syncChips();
     updateFilterCount();
     if (sumPop.matches(':popover-open')) hideSummary(false);
+    ui.view.dataset.view = r.name;
     ui.view.replaceChildren(body);
     renderNav();
     if (r.name === 'post' && r.arg && byId.has(r.arg) && !postDialog.open) openPost(r.arg, true);
@@ -559,6 +561,10 @@
     const seenN = posts.filter((p) => st(p.id).seen).length;
     const newN = posts.filter(isNew).length;
     document.getElementById('bmCount').textContent = bm;
+    document.getElementById('noteCount').textContent = notes;
+    for (const a of document.querySelectorAll('.top-actions .pill')) {
+      if (a.getAttribute('href') === '#/' + route().name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    }
     document.getElementById('navMain').replaceChildren(...[
       navItem('#/', 'Home', 'home'),
       HAS.batches && navItem('#/new', 'Newly added', 'sparkle', newN, { hot: true }),
@@ -727,13 +733,15 @@
   function saveNote() {
     if (!noteId) return;
     const text = ndText.value.trim();
+    const old = (st(noteId).note || {}).text || '';
+    if (text ? ndText.value === old : !old) { ndStatus.textContent = text ? 'Saved' : ''; return; } // only looked at: keep its date and place
     patch(noteId, { note: text ? { text: ndText.value, updated: Date.now() } : 0 });
     ndStatus.textContent = text ? 'Saved' : 'Empty note removed';
     refreshPost(noteId);
   }
   ndText.addEventListener('input', () => { ndStatus.textContent = 'Saving…'; clearTimeout(noteTimer); noteTimer = setTimeout(saveNote, 350); });
   document.getElementById('ndDelete').addEventListener('click', () => { ndText.value = ''; saveNote(); noteDialog.close(); toast('Note deleted'); });
-  noteDialog.addEventListener('close', () => { clearTimeout(noteTimer); saveNote(); noteId = null; noteDialog.returnValue = ''; });
+  noteDialog.addEventListener('close', () => { clearTimeout(noteTimer); saveNote(); noteId = null; noteDialog.returnValue = ''; if (route().name === 'notes') render(); });
 
   // light-dismiss fallback for browsers without <dialog closedby>
   if (!('closedBy' in HTMLDialogElement.prototype)) {

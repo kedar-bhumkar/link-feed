@@ -116,7 +116,8 @@ All of this is driven by the data:
   - 2+ groups: Newly added, Continue (your notes), one shelf per group, and Most discussed or Most shared.
   - Topics but no groups: one shelf per topic.
   - Neither: a plain grid.
-- **Top bar:** a topic chip bar with ‹ › buttons, edge fades, mouse-wheel scrolling, and ←/→ from anywhere on the page.
+- **Top links:** Bookmarks and Notes, each with a live count. The Notes page lists every item with a note, shows each note in full, and puts the latest edited first.
+- **Topic bar:** a topic chip bar with ‹ › buttons, edge fades, mouse-wheel scrolling, and ←/→ from anywhere on the page.
 - **Filters:** group, type, source site, status (seen, liked, noted, bookmarked, research, new) and sort. On phones they fold behind a button.
 - **Cards:** the ⓘ summary opens on hover after 300 ms, with keyboard focus, or with a click or tap. It is pinned until dismissed, and on phones it opens as a bottom sheet. The other actions are like, dislike, note, seen, bookmark and research.
 - **Post view:** the summary, the sharer's message, links, a thread, "Also shared", and a note box.
